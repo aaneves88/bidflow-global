@@ -1,16 +1,15 @@
-# Reel de fim de ano "It's time" — ajustes
+# Reel de fim de ano — ajustes
 
 ## Mudanças
-- Nova abertura (2,5s, fundo escuro, texto grande):
-  "Quando o cliente pergunta: 'Tem como encaixar antes do final do ano?'"
-- Remover qualquer menção a "dezembro".
-- Tirar os nomes das profissões embaixo das fotos: só as 7 fotos, uma pessoa diferente em cada.
-- Manter o resto igual: "IT'S TIME!" logo depois da abertura, sequência de fotos, final com logo da Orca + "Link na bio", sem áudio, vertical 9:16, cerca de 16s.
+- Abertura só com a frase: "Tem como encaixar antes do final do ano?" (fundo escuro, texto grande), na tela só o tempo de ler (cerca de 1,8s).
+- Sem "IT'S TIME!" escrito: o grito fica por conta da música do Instagram.
+- Sem menção a "dezembro".
+- As mesmas 7 fotos de antes, sem os nomes das profissões.
+- Final igual: logo da Orca + "Link na bio". Sem áudio, vertical 9:16.
 
 ## Entrega
-- Novo vídeo salvo nos Arquivos como versão 2, sem substituir o anterior.
-- A legenda continua a mesma ("O fim de ano chegou e o clima de festas já está no ar…").
+- Novo vídeo salvo nos Arquivos como versão 2, sem substituir o anterior. A legenda continua a mesma.
 
 ## Detalhes técnicos
-- Reaproveitar as fotos já geradas em /tmp/natal (se apagadas, gerar de novo com as mesmas descrições) e o script de montagem mk.py, sem as faixas de profissão.
-- Mesmos tempos: abertura 2,5s, IT'S TIME 1,5s, 7×1,2s, final 3,5s.
+- Reaproveitar as fotos de /tmp/natal (01b, 02b, 05b e as demais); se tiverem sido apagadas, extrair os quadros do vídeo anterior e cortar a faixa da profissão.
+- Tempos: abertura ~1,8s, 7 fotos × 1,2s, final 3,5s (total ~13,7s).
