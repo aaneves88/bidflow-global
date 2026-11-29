@@ -5,7 +5,7 @@
 - Sem "IT'S TIME!" escrito: o grito fica por conta da música do Instagram.
 - Sem menção a "dezembro".
 - As mesmas 7 fotos de antes, sem os nomes das profissões.
-- Final igual: logo da Orca + "Link na bio". Sem áudio, vertical 9:16.
+- Final com a frase "Agenda cheia no fim de ano? Com a Orca, seus orçamentos ficam organizados em poucos cliques." + logo da Orca + "Link na bio". Sem áudio, vertical 9:16.
 
 ## Entrega
 - Novo vídeo salvo nos Arquivos como versão 2, sem substituir o anterior. A legenda continua a mesma.
