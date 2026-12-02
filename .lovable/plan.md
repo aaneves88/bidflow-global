@@ -5,13 +5,13 @@
 - Vídeo realista, gerado por IA, de uma cena só, com câmera parada ou quase parada.
 
 ## Cena
-- Instalador de ar-condicionado de uniforme de trabalho (camiseta polo ou macacão), com a caixa de ferramentas ao lado.
+- Instalador de ar-condicionado de uniforme de trabalho (camiseta polo ou macacão), com uma escada aberta logo abaixo do ar-condicionado.
 - Ele está numa sala de casa decorada para o Natal: árvore com luzinhas, enfeites e um ar-condicionado na parede.
-- Ele segura o celular perto do ouvido ou na frente do rosto, ouvindo uma mensagem de áudio.
+- Ele segura o celular na frente do rosto, ouvindo uma mensagem de áudio.
 
 ## Tempo
 - 0 a 5 s: ele só escuta o áudio, com cara séria e atenta, quase sem se mexer.
-- 5 a 12 s: ele vai ficando contrariado, abaixa o celular, olha para a tela e faz uma cara de deboche (sobrancelha levantada, meio sorriso irônico, balança a cabeça de leve).
+- 5 a 12 s: ele vai ficando contrariado, continua com o celular na frente do rosto e fica pensando no que vai responder, com cara de deboche (sobrancelha levantada, meio sorriso irônico).
 - Expressão natural, sem exagero (como você pediu no Reel do pedreiro).
 
 ## Marca
