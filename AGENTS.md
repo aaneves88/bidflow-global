@@ -18,4 +18,5 @@
 ## Scheduled email jobs (cron → edge functions)
 - The daily scheduled email jobs (`send-activation-emails`, `send-coupon-nudge-email`, `send-proposal-followup`, `send-ebook-nurture-emails`) authenticate with the internal token stored in `public.internal_secrets` (key `email_queue_token`; RLS enabled, no public policies, service role/postgres bypass).
 - Each function accepts either that token or the service role key. Never point cron jobs at `vault.decrypted_secrets` — the vault was empty, so every daily job silently 401'd and no scheduled email ever went out (found 2026-10-16).
-- When adding a scheduled job, use the same `internal_secrets` token pattern and set `timeout_milliseconds := 60000` on the `net.http_post`.
+- Preserve existing legacy jobs' internal-token authentication and 60000 ms HTTP timeout when maintaining their callbacks; never recreate the obsolete Vault approach.
+- New HTTP schedules use Cloud's managed scheduling tools (HTTP cron SQL migrations are blocked); ebook nurture additionally accepts the generated cron-auth verifier, preserving legacy tokens for existing callers. Keep only one daily ebook callback to avoid duplicate runs.

@@ -13,6 +13,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendAppEmail } from '../_shared/app-email.ts'
+import { authenticateCronRequest } from '../_shared/cron-auth.ts'
 
 const APP_URL = 'https://orca-mento.app'
 const COUPON_CODE = 'PROMOORCA20'
@@ -47,7 +48,7 @@ Deno.serve(async (req) => {
   )
 
   const auth = req.headers.get('Authorization') || ''
-  if (!validTokens.has(auth)) {
+  if (!validTokens.has(auth) && authenticateCronRequest(req) !== null) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
