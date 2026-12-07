@@ -1,5 +1,8 @@
 # Project Rules (Orca)
 
+## Admin user activity
+- Classify user activity from the latest proposal creation returned by the admin-checked activity RPC, never from auth login timestamps; persistent sessions make login dates unreliable, and this keeps the existing table and API unchanged.
+
 ## Proposal usage
 - Store delivery actions in owner-scoped proposal_usage_events; expose only admin-checked aggregate RPCs across accounts to protect customer data.
 - Record public PDF downloads through the rate-limited public proposal function; never label copying or WhatsApp launch as confirmed delivery or infer external PDF opens.

@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { getAdminUserActivityStatus, type ActivityStatus } from '@/lib/adminUserActivity';
 
-export type ActivityStatus = 'never' | 'no_proposal' | 'active' | 'inactive';
+export type { ActivityStatus } from '@/lib/adminUserActivity';
 
 export interface AdminUser {
   id: string;
@@ -43,7 +44,6 @@ export function useAdminUsers() {
       if (aErr) throw aErr;
 
       const now = Date.now();
-      const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 
       return (profiles ?? []).map((p) => {
         const active = (userPlans ?? []).find(
@@ -56,11 +56,11 @@ export function useAdminUsers() {
         const lastSignIn = act?.last_sign_in_at ?? null;
         const proposalsCount = act?.proposals_count ?? 0;
 
-        let activityStatus: ActivityStatus;
-        if (!lastSignIn) activityStatus = 'never';
-        else if (proposalsCount === 0) activityStatus = 'no_proposal';
-        else if (now - new Date(lastSignIn).getTime() <= THIRTY_DAYS) activityStatus = 'active';
-        else activityStatus = 'inactive';
+        const activityStatus = getAdminUserActivityStatus(
+          proposalsCount,
+          act?.last_proposal_at ?? null,
+          now,
+        );
 
         return {
           id: p.id,
