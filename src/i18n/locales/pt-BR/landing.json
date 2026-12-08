@@ -1,5 +1,11 @@
 {
   "tagline": "Orçamento profissional para quem presta serviço",
+  "ebookProof": {
+    "aria": "Exemplo ilustrativo: orçamento informal e proposta organizada na Orca",
+    "before": "No improviso",
+    "after": "Com a Orca",
+    "message": "oi Ana, as 6 tomadas ficam 240, chuveiro 180 e a visita 80... tudo dá 500, qualquer coisa me chama"
+  },
   "hero": {
     "title1": "Mande seu orçamento pelo WhatsApp",
     "title2": "Acompanhe conversões.",

@@ -1,5 +1,11 @@
 {
   "tagline": "Professional quotes for service providers",
+  "ebookProof": {
+    "aria": "Illustrative example: informal quote and organized Orca proposal",
+    "before": "Off the cuff",
+    "after": "With Orca",
+    "message": "hi Ana, the 6 outlets are 240, shower 180 and the visit 80... that's 500 total, message me if you need anything"
+  },
   "hero": {
     "title1": "Send your quote on WhatsApp",
     "title2": "Track conversions.",

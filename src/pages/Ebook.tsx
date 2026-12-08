@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
+  ArrowRight,
   BookOpen,
   Calculator,
   CheckCircle2,
@@ -18,7 +20,8 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Seo } from '@/components/Seo';
 import { attributionForLead } from '@/lib/attribution';
-import orcaMark from '@/assets/brand/orca-mark-sm.png';
+import orcaMark from '@/assets/brand/orca-mark-light.png';
+import financeBackground from '@/assets/landing-finance-watermark.jpg';
 import ebookAsset from '@/assets/ebook-orcamento-gratuito.pdf.asset.json';
 
 const SITE_URL = 'https://orca-mento.app';
@@ -52,6 +55,7 @@ const BULLETS = [
 ];
 
 export default function Ebook() {
+  const { t } = useTranslation('landing');
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -96,14 +100,17 @@ export default function Ebook() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="orca-landing min-h-screen bg-background">
+      <div className="landing-watermark" aria-hidden="true">
+        <img src={financeBackground} alt="" width={1376} height={768} />
+      </div>
       <Seo
         title="E-book grátis: Como Parar de Perder Clientes no Orçamento | Orca"
         description="Baixe grátis o guia da Orca com a fórmula de precificação, os 6 itens de toda proposta, os 4 tipos de cliente e o follow-up que funciona."
         path="/ebook"
       />
 
-      <header className="border-b">
+      <header className="border-b bg-background/80">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2">
             <img src={orcaMark} alt="Orca" className="h-8 w-auto object-contain" />
@@ -118,7 +125,7 @@ export default function Ebook() {
       <main className="container mx-auto px-4 py-12 md:py-20">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+            <span className="inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-xs font-medium text-accent">
               <BookOpen className="h-3.5 w-3.5" /> E-book gratuito
             </span>
             <h1 className="mt-4 text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl">
@@ -142,6 +149,39 @@ export default function Ebook() {
                 </li>
               ))}
             </ul>
+
+            <figure className="mt-8 max-w-xl" aria-label={t('ebookProof.aria')}>
+              <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
+                <div className="min-w-0 rounded-2xl border bg-card p-4 text-card-foreground">
+                  <div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
+                    <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('ebookProof.before')}</span>
+                  </div>
+                  <div className="rounded-lg rounded-tl-none border bg-background p-3">
+                    <p className="text-xs leading-relaxed text-muted-foreground">{t('ebookProof.message')}</p>
+                  </div>
+                </div>
+                <ArrowRight className="mx-auto h-4 w-4 rotate-90 text-accent sm:rotate-0" aria-hidden="true" />
+                <div className="min-w-0 rounded-2xl border border-accent/30 bg-card p-4 text-card-foreground">
+                  <div className="mb-3 flex items-center gap-2 text-xs font-medium text-accent">
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('ebookProof.after')}</span>
+                  </div>
+                  <div className="space-y-2 text-xs">
+                    {(['i1', 'i2', 'i3'] as const).map((key) => (
+                      <div key={key} className="flex justify-between gap-2 border-b pb-2">
+                        <span className="text-muted-foreground">{t(`hero.example.items.${key}.name`)}</span>
+                        <span className="shrink-0 font-medium">{t(`hero.example.items.${key}.price`)}</span>
+                      </div>
+                    ))}
+                    <div className="flex justify-between gap-2 font-semibold">
+                      <span>{t('hero.example.total')}</span>
+                      <span className="text-accent">{t('hero.example.totalValue')}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </figure>
           </div>
 
           <div className="lg:pl-4">
