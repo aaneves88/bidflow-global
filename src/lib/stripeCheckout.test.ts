@@ -34,13 +34,22 @@ describe('caminho da assinatura', () => {
 
   it('manda CNPJ para o checkout que pede endereço, mesmo no plano mensal', () => {
     expect(
-      checkoutRoute({ taxId: '12345678000195', taxIdType: 'cnpj', isAnnual: false, hasPaymentLink: true }),
+      checkoutRoute({ taxId: '12345678000195', phone: '48999991234', taxIdType: 'cnpj', isAnnual: false, hasPaymentLink: true }),
     ).toBe('server_checkout');
   });
 
   it('mantém o link fixo para CPF no plano mensal', () => {
     expect(
-      checkoutRoute({ taxId: '12345678909', taxIdType: 'cpf', isAnnual: false, hasPaymentLink: true }),
+      checkoutRoute({ taxId: '12345678909', phone: '48999991234', taxIdType: 'cpf', isAnnual: false, hasPaymentLink: true }),
     ).toBe('payment_link');
+  });
+});
+
+// Regra da nota fiscal: telefone também é obrigatório antes de pagar.
+describe('telefone antes de pagar', () => {
+  it('pede os dados quando há documento mas falta telefone', () => {
+    expect(
+      checkoutRoute({ taxId: '12345678909', taxIdType: 'cpf', phone: null, isAnnual: false, hasPaymentLink: true }),
+    ).toBe('ask_tax_id');
   });
 });

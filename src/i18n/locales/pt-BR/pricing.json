@@ -40,9 +40,24 @@
     "save": "Economize {{pct}}%"
   },
   "taxId": {
-    "title": "Informe seu CPF ou CNPJ",
-    "description": "Precisamos do seu documento para emitir a nota fiscal da assinatura. Ele fica salvo no seu perfil e não será pedido de novo.",
+    "title": "Dados para a sua nota fiscal",
+    "description": "Antes do pagamento, precisamos do seu CPF ou CNPJ, telefone e e-mail de contato. Esses dados são obrigatórios para emitirmos a nota fiscal de serviço da sua assinatura.",
     "hint": "Se informar CNPJ, o pagamento também pede o endereço da empresa.",
     "confirm": "Confirmar e ir para o pagamento"
+  },
+  "billingData": {
+    "phone": "Telefone / WhatsApp",
+    "phonePlaceholder": "(48) 99999-0000",
+    "email": "E-mail de contato",
+    "invalidPhone": "Informe um telefone válido, com DDD.",
+    "invalidEmail": "Informe um e-mail válido.",
+    "hint": "Usamos esses dados só para emitir a nota fiscal da assinatura. Se informar CNPJ, o pagamento também pede o endereço da empresa."
+  },
+  "billingPrompt": {
+    "title": "Confirme seus dados para a nota fiscal",
+    "description": "Para emitirmos a nota fiscal de serviço da sua assinatura, confira seu CPF ou CNPJ, telefone e e-mail de contato. Leva menos de um minuto.",
+    "confirm": "Salvar dados",
+    "later": "Agora não",
+    "saved": "Dados salvos. Obrigado!"
   }
 }

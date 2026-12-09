@@ -40,9 +40,24 @@
     "save": "Save {{pct}}%"
   },
   "taxId": {
-    "title": "Enter your CPF or CNPJ",
-    "description": "We need your tax ID to issue the invoice for your subscription. It is saved to your profile and won't be asked again.",
+    "title": "Details for your invoice",
+    "description": "Before payment, we need your CPF or CNPJ, phone and contact email. These details are required to issue the service invoice for your subscription.",
     "hint": "If you enter a CNPJ, checkout also asks for the company address.",
     "confirm": "Confirm and go to payment"
+  },
+  "billingData": {
+    "phone": "Phone / WhatsApp",
+    "phonePlaceholder": "(48) 99999-0000",
+    "email": "Contact email",
+    "invalidPhone": "Enter a valid phone number with area code.",
+    "invalidEmail": "Enter a valid email.",
+    "hint": "We only use these details to issue your subscription invoice. If you enter a CNPJ, checkout also asks for the company address."
+  },
+  "billingPrompt": {
+    "title": "Confirm your invoice details",
+    "description": "To issue the service invoice for your subscription, please check your CPF or CNPJ, phone and contact email. It takes less than a minute.",
+    "confirm": "Save details",
+    "later": "Not now",
+    "saved": "Details saved. Thank you!"
   }
 }

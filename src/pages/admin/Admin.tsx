@@ -20,6 +20,7 @@ import AdminWeekly from './AdminWeekly';
 import AdminVideos from './AdminVideos';
 import AdminBroadcast from './AdminBroadcast';
 import AdminProposalUsage from './AdminProposalUsage';
+import AdminSubscribers from './AdminSubscribers';
 
 
 
@@ -27,7 +28,7 @@ import AdminProposalUsage from './AdminProposalUsage';
 const GROUPS: { key: string; tabs: string[] }[] = [
   { key: 'numbers', tabs: ['overview', 'weekly', 'usage', 'niches'] },
   { key: 'people', tabs: ['users', 'support', 'leads', 'broadcast'] },
-  { key: 'sales', tabs: ['plans', 'referrals', 'partners'] },
+  { key: 'sales', tabs: ['subscribers', 'plans', 'referrals', 'partners'] },
   { key: 'marketing', tabs: ['marketing', 'videos', 'brand'] },
   { key: 'system', tabs: ['statuses', 'integrations', 'qa', 'roadmap'] },
 ];
@@ -41,6 +42,7 @@ const PANELS: Record<string, JSX.Element> = {
   support: <AdminSupport />,
   leads: <AdminEbookLeads />,
   broadcast: <AdminBroadcast />,
+  subscribers: <AdminSubscribers />,
   plans: <AdminPlans />,
   referrals: <AdminReferrals />,
   partners: <AdminPartners />,

@@ -16,7 +16,8 @@
     "niches": "Niches",
     "weekly": "Weekly",
     "videos": "Videos",
-    "broadcast": "Broadcasts"
+    "broadcast": "Broadcasts",
+    "subscribers": "Subscribers"
   },
   "broadcast": {
     "messageTitle": "Message",
@@ -768,5 +769,29 @@
       "first_proposal_created": "First proposal created",
       "first_proposal_sent": "First proposal sent"
     }
+  },
+  "subscribers": {
+    "title": "Paying subscribers",
+    "subtitle": "Details needed to issue each subscriber's service invoice.",
+    "empty": "No paying subscribers yet.",
+    "loadError": "Could not load subscribers.",
+    "name": "Name / Company",
+    "email": "Contact email",
+    "phone": "Phone",
+    "document": "CPF / CNPJ",
+    "address": "Address",
+    "plan": "Plan",
+    "since": "Since",
+    "status": "Status",
+    "pending": "Missing",
+    "notRequired": "Not required (CPF)",
+    "copy": "Copy details",
+    "copied": "Details copied",
+    "statuses": {
+      "active": "Active",
+      "past_due": "Payment overdue",
+      "cancelled": "Cancelled"
+    },
+    "addressNote": "The address comes from the Stripe payment and is only required for CNPJ subscribers."
   }
 }

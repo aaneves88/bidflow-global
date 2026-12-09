@@ -7,6 +7,7 @@ import { NotificationsBell } from '@/components/NotificationsBell';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { InstallAppBanner } from '@/components/InstallAppBanner';
 import { PlanUpsellBar } from '@/components/PlanUpsellBar';
+import { BillingDataPrompt } from '@/components/BillingDataPrompt';
 import { FeedbackDialog } from '@/components/FeedbackDialog';
 import { useFeedbackPrompt } from '@/hooks/useFeedbackPrompt';
 
@@ -18,6 +19,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
       <BrandingStyle />
+      <BillingDataPrompt />
       {feedback.threshold !== null && (
         <FeedbackDialog
           mode="prompt"

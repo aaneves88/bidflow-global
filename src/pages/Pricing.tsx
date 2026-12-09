@@ -8,7 +8,7 @@ import { useAppSettings } from '@/hooks/useAppSettings';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkoutRoute, getStripePaymentLink } from '@/lib/stripeCheckout';
 import { useTaxId, type TaxIdState } from '@/hooks/useTaxId';
-import { TaxIdDialog } from '@/components/TaxIdDialog';
+import { BillingDataDialog } from '@/components/BillingDataDialog';
 import { useStripePortal } from '@/hooks/useStripePortal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
   const navigate = useNavigate();
   const { openPortal, loading: portalLoading } = useStripePortal();
   const { data: fiscal, refetch: refetchFiscal } = useTaxId();
-  // Plano escolhido enquanto a pessoa informa o CPF/CNPJ pedido antes do pagamento.
+  // Plano escolhido enquanto a pessoa informa os dados da nota fiscal pedidos antes do pagamento.
   const [taxIdPlan, setTaxIdPlan] = useState<string | null>(null);
 
   const [billing, setBilling] = useState<'month' | 'year'>('month');
@@ -59,11 +59,12 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
 
     // Payment Link (com client_reference_id + prefilled_email) só vale para o plano mensal
     const chosen = plans.find((p: any) => p.id === planId);
-    // Nota fiscal: sem documento, pede CPF/CNPJ antes; CNPJ vai pelo checkout do servidor, que pede endereço.
+    // Nota fiscal: sem documento ou telefone, pede os dados antes; CNPJ vai pelo checkout do servidor, que pede endereço.
     const doc = savedFiscal ?? fiscal ?? (await refetchFiscal()).data;
     const route = checkoutRoute({
       taxId: doc?.taxId,
       taxIdType: doc?.taxIdType,
+      phone: doc?.phone,
       isAnnual: chosen?.interval === 'year',
       hasPaymentLink,
     });
@@ -289,18 +290,17 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
           )}
         </div>
       </section>
-      <TaxIdDialog
+      <BillingDataDialog
         open={taxIdPlan !== null}
         onOpenChange={(o) => { if (!o) setTaxIdPlan(null); }}
         onConfirmed={(saved) => {
           const planId = taxIdPlan;
           setTaxIdPlan(null);
-          if (planId && saved) void handleSubscribe(planId, saved);
+          if (planId) void handleSubscribe(planId, saved);
         }}
         copy={{
           title: t('taxId.title'),
           description: t('taxId.description'),
-          hint: t('taxId.hint'),
           confirm: t('taxId.confirm'),
         }}
       />

@@ -34,9 +34,9 @@ export function UpgradeModal({ open, onOpenChange, title, description, context }
   }, [open, user?.id, context]);
 
   const handleUpgrade = () => {
-    // Sem documento ou com CNPJ: vai para a página de planos, que pede o CPF/CNPJ e usa o checkout com endereço.
+    // Sem documento, sem telefone ou com CNPJ: vai para a página de planos, que pede o CPF/CNPJ e usa o checkout com endereço.
     const link = getStripePaymentLink(user);
-    const route = checkoutRoute({ taxId: fiscal?.taxId, taxIdType: fiscal?.taxIdType, isAnnual: false, hasPaymentLink: !!link });
+    const route = checkoutRoute({ taxId: fiscal?.taxId, taxIdType: fiscal?.taxIdType, phone: fiscal?.phone, isAnnual: false, hasPaymentLink: !!link });
     const paymentLink = route === 'payment_link' ? link : null;
     if (user?.id) void trackProductEvent('checkout_started', user.id, { context: context ?? 'upgrade_modal' });
     trackMeta('InitiateCheckout');

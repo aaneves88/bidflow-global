@@ -30,3 +30,7 @@
 ## Nota fiscal na assinatura (dez/2026)
 - [x] Checkout exige endereço de faturamento quando o assinante tem CNPJ (CPF não)
 - [x] Pedir CPF ou CNPJ antes de pagar para quem ainda não informou documento
+- [x] Telefone e e-mail de contato obrigatórios (além de CPF/CNPJ) antes de pagar
+- [x] Aviso para assinante pagante com cadastro incompleto confirmar os dados da nota fiscal
+- [x] Aba Assinantes no admin com dados para nota fiscal e botão de copiar
+- [ ] Conferir visualmente a aba Assinantes — requer sessão de administrador

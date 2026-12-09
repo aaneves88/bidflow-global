@@ -16,7 +16,8 @@
     "niches": "Nichos",
     "weekly": "Semanal",
     "videos": "Vídeos",
-    "broadcast": "Envios"
+    "broadcast": "Envios",
+    "subscribers": "Assinantes"
   },
   "broadcast": {
     "messageTitle": "Mensagem",
@@ -768,5 +769,29 @@
       "first_proposal_created": "Primeira proposta criada",
       "first_proposal_sent": "Primeira proposta enviada"
     }
+  },
+  "subscribers": {
+    "title": "Assinantes pagantes",
+    "subtitle": "Dados para emitir a nota fiscal de serviço de cada assinante.",
+    "empty": "Nenhum assinante pagante ainda.",
+    "loadError": "Não foi possível carregar os assinantes.",
+    "name": "Nome / Empresa",
+    "email": "E-mail de contato",
+    "phone": "Telefone",
+    "document": "CPF / CNPJ",
+    "address": "Endereço",
+    "plan": "Plano",
+    "since": "Desde",
+    "status": "Situação",
+    "pending": "Pendente",
+    "notRequired": "Não exigido (CPF)",
+    "copy": "Copiar dados",
+    "copied": "Dados copiados",
+    "statuses": {
+      "active": "Ativa",
+      "past_due": "Pagamento em atraso",
+      "cancelled": "Cancelada"
+    },
+    "addressNote": "O endereço vem do pagamento no Stripe e só é exigido de quem assina com CNPJ."
   }
 }
