@@ -1,6 +1,7 @@
 // Stripe Checkout session creator (BYOK Stripe via STRIPE_SECRET_KEY)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
+import { billingAddressCollection } from "./billing.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -65,13 +66,7 @@ Deno.serve(async (req) => {
       });
     }
     const productMapping = (map.stripe_product_mapping ?? {}) as Record<string, string>;
-    const priceId = productMapping[planId];
-    if (!priceId) {
-      return new Response(JSON.stringify({ error: "No Stripe price mapped for this plan" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    let priceId: string | null = productMapping[planId] ?? null;
 
     const secretKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!secretKey) {
@@ -83,8 +78,49 @@ Deno.serve(async (req) => {
 
     const stripe = new Stripe(secretKey, { apiVersion: "2024-06-20" });
 
+    // Plano sem preço mapeado (o mensal é vendido por link fixo): usa o preço do
+    // mesmo produto no Stripe com o mesmo intervalo e valor do plano.
+    if (!priceId) {
+      const { data: plan } = await admin
+        .from("plans")
+        .select("price, interval")
+        .eq("id", planId)
+        .eq("is_active", true)
+        .maybeSingle();
+      const amount = Math.round(Number(plan?.price) * 100);
+      if (plan && amount > 0) {
+        for (const mapped of Object.values(productMapping)) {
+          const known = await stripe.prices.retrieve(mapped);
+          const productId = typeof known.product === "string" ? known.product : known.product.id;
+          const siblings = await stripe.prices.list({ product: productId, active: true, type: "recurring", limit: 100 });
+          const match = siblings.data.find(
+            (p) => p.recurring?.interval === plan.interval && p.unit_amount === amount,
+          );
+          if (match) {
+            priceId = match.id;
+            break;
+          }
+        }
+      }
+    }
+    if (!priceId) {
+      return new Response(JSON.stringify({ error: "No Stripe price mapped for this plan" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Nota fiscal: assinante com CNPJ informa o endereço de faturamento no checkout.
+    const { data: fiscal, error: fiscalErr } = await admin
+      .from("profiles")
+      .select("tax_id, tax_id_type")
+      .eq("id", userId)
+      .maybeSingle();
+    if (fiscalErr) throw fiscalErr;
+
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
+      billing_address_collection: billingAddressCollection(fiscal?.tax_id_type, fiscal?.tax_id),
       payment_method_types: ["card"],
       line_items: [{ price: priceId, quantity: 1 }],
       allow_promotion_codes: true,

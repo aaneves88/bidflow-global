@@ -7,7 +7,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStripePaymentLink } from '@/lib/stripeCheckout';
+import { getStripePaymentLink, requiresBillingAddress } from '@/lib/stripeCheckout';
+import { useTaxId } from '@/hooks/useTaxId';
 import { trackProductEvent } from '@/lib/productEvents';
 import { trackMeta } from '@/lib/analytics';
 
@@ -24,6 +25,7 @@ export function UpgradeModal({ open, onOpenChange, title, description, context }
   const { t } = useTranslation('common');
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { data: fiscal } = useTaxId();
 
   // Só quando o modal é efetivamente exibido ao usuário.
   useEffect(() => {
@@ -32,7 +34,8 @@ export function UpgradeModal({ open, onOpenChange, title, description, context }
   }, [open, user?.id, context]);
 
   const handleUpgrade = () => {
-    const paymentLink = getStripePaymentLink(user);
+    // CNPJ precisa informar endereço: vai para a página de planos, que usa o checkout do servidor.
+    const paymentLink = requiresBillingAddress(fiscal?.taxIdType, fiscal?.taxId) ? null : getStripePaymentLink(user);
     if (user?.id) void trackProductEvent('checkout_started', user.id, { context: context ?? 'upgrade_modal' });
     trackMeta('InitiateCheckout');
     onOpenChange(false);

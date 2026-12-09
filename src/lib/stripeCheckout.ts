@@ -11,3 +11,13 @@ export function getStripePaymentLink(user?: { id?: string; email?: string | null
   if (user?.email) url.searchParams.set('prefilled_email', user.email);
   return url.toString();
 }
+
+/**
+ * Assinante com CNPJ precisa informar o endereço de faturamento (nota fiscal).
+ * O link de pagamento fixo não pede endereço, então CNPJ sempre vai pelo checkout do servidor.
+ */
+export function requiresBillingAddress(taxIdType?: string | null, taxId?: string | null): boolean {
+  if (taxIdType === 'cnpj') return true;
+  if (taxIdType === 'cpf') return false;
+  return (taxId ?? '').replace(/\D/g, '').length === 14;
+}

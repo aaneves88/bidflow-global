@@ -6,7 +6,8 @@ import { usePlans } from '@/hooks/usePlans';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStripePaymentLink } from '@/lib/stripeCheckout';
+import { getStripePaymentLink, requiresBillingAddress } from '@/lib/stripeCheckout';
+import { useTaxId } from '@/hooks/useTaxId';
 import { useStripePortal } from '@/hooks/useStripePortal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,8 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
   const { getSetting } = useAppSettings('integrations');
   const navigate = useNavigate();
   const { openPortal, loading: portalLoading } = useStripePortal();
+  const { data: fiscal } = useTaxId();
+  const needsAddress = requiresBillingAddress(fiscal?.taxIdType, fiscal?.taxId);
 
   const [billing, setBilling] = useState<'month' | 'year'>('month');
   const monthlyPaid = plans.find((p: any) => !p.is_starter && p.interval !== 'year');
@@ -54,7 +57,8 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
 
     // Payment Link (com client_reference_id + prefilled_email) só vale para o plano mensal
     const chosen = plans.find((p: any) => p.id === planId);
-    const paymentLink = chosen?.interval === 'year' ? null : getStripePaymentLink(user);
+    // CNPJ precisa informar endereço: só o checkout do servidor pede.
+    const paymentLink = chosen?.interval === 'year' || needsAddress ? null : getStripePaymentLink(user);
     if (paymentLink) {
       void trackProductEvent('checkout_started', user.id, { context: 'pricing', plan_id: planId });
       trackMeta('InitiateCheckout');
