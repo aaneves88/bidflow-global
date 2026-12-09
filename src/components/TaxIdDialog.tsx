@@ -15,13 +15,15 @@ import { DuplicateTaxIdError, useSaveTaxId, type TaxIdType } from '@/hooks/useTa
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Chamado após gravar o documento com sucesso. */
-  onConfirmed: () => void;
+  /** Chamado após gravar o documento com sucesso, com o documento salvo. */
+  onConfirmed: (saved?: { taxId: string; taxIdType: TaxIdType }) => void;
+  /** Textos próprios do contexto; sem isso, usa os do compartilhamento de proposta. */
+  copy?: { title: string; description: string; hint: string; confirm: string };
 }
 
 const TAX_ID_TYPES: TaxIdType[] = ['cpf', 'cnpj'];
 
-export function TaxIdDialog({ open, onOpenChange, onConfirmed }: Props) {
+export function TaxIdDialog({ open, onOpenChange, onConfirmed, copy }: Props) {
   const { t } = useTranslation(['proposals', 'common']);
   const [type, setType] = useState<TaxIdType>('cpf');
   const [value, setValue] = useState('');
@@ -34,9 +36,9 @@ export function TaxIdDialog({ open, onOpenChange, onConfirmed }: Props) {
       return;
     }
     try {
-      await save.mutateAsync({ taxId: trimmed, taxIdType: type });
+      const saved = await save.mutateAsync({ taxId: trimmed, taxIdType: type });
       onOpenChange(false);
-      onConfirmed();
+      onConfirmed(saved);
     } catch (e: any) {
       toast({
         title: e instanceof DuplicateTaxIdError ? t('form.taxId.duplicate') : t('form.taxId.saveError'),
@@ -51,9 +53,9 @@ export function TaxIdDialog({ open, onOpenChange, onConfirmed }: Props) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-primary" />
-            {t('form.taxId.title')}
+            {copy?.title ?? t('form.taxId.title')}
           </DialogTitle>
-          <DialogDescription>{t('form.taxId.description')}</DialogDescription>
+          <DialogDescription>{copy?.description ?? t('form.taxId.description')}</DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -80,11 +82,11 @@ export function TaxIdDialog({ open, onOpenChange, onConfirmed }: Props) {
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">{t('form.taxId.hint')}</p>
+        <p className="text-xs text-muted-foreground">{copy?.hint ?? t('form.taxId.hint')}</p>
 
         <DialogFooter>
           <Button onClick={handleConfirm} disabled={save.isPending}>
-            {save.isPending ? t('common:actions.save') : t('form.taxId.confirm')}
+            {save.isPending ? t('common:actions.save') : (copy?.confirm ?? t('form.taxId.confirm'))}
           </Button>
         </DialogFooter>
       </DialogContent>

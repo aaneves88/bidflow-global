@@ -7,7 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStripePaymentLink, requiresBillingAddress } from '@/lib/stripeCheckout';
+import { checkoutRoute, getStripePaymentLink } from '@/lib/stripeCheckout';
 import { useTaxId } from '@/hooks/useTaxId';
 import { trackProductEvent } from '@/lib/productEvents';
 import { trackMeta } from '@/lib/analytics';
@@ -34,8 +34,10 @@ export function UpgradeModal({ open, onOpenChange, title, description, context }
   }, [open, user?.id, context]);
 
   const handleUpgrade = () => {
-    // CNPJ precisa informar endereço: vai para a página de planos, que usa o checkout do servidor.
-    const paymentLink = requiresBillingAddress(fiscal?.taxIdType, fiscal?.taxId) ? null : getStripePaymentLink(user);
+    // Sem documento ou com CNPJ: vai para a página de planos, que pede o CPF/CNPJ e usa o checkout com endereço.
+    const link = getStripePaymentLink(user);
+    const route = checkoutRoute({ taxId: fiscal?.taxId, taxIdType: fiscal?.taxIdType, isAnnual: false, hasPaymentLink: !!link });
+    const paymentLink = route === 'payment_link' ? link : null;
     if (user?.id) void trackProductEvent('checkout_started', user.id, { context: context ?? 'upgrade_modal' });
     trackMeta('InitiateCheckout');
     onOpenChange(false);

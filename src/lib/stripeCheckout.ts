@@ -21,3 +21,20 @@ export function requiresBillingAddress(taxIdType?: string | null, taxId?: string
   if (taxIdType === 'cpf') return false;
   return (taxId ?? '').replace(/\D/g, '').length === 14;
 }
+
+export type CheckoutRoute = 'ask_tax_id' | 'server_checkout' | 'payment_link';
+
+/**
+ * Caminho da assinatura: sem CPF/CNPJ, pede o documento antes de pagar (nota fiscal);
+ * CNPJ e plano anual vão pelo checkout do servidor; o resto usa o link fixo, se existir.
+ */
+export function checkoutRoute(o: {
+  taxId?: string | null;
+  taxIdType?: string | null;
+  isAnnual: boolean;
+  hasPaymentLink: boolean;
+}): CheckoutRoute {
+  if (!(o.taxId ?? '').trim()) return 'ask_tax_id';
+  if (o.isAnnual || !o.hasPaymentLink || requiresBillingAddress(o.taxIdType, o.taxId)) return 'server_checkout';
+  return 'payment_link';
+}

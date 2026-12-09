@@ -16,6 +16,11 @@
 - Keep the homepage watermark in a page-owned fixed decorative layer so it remains continuous while scrolling and disappears when leaving the homepage.
 - The ebook marketing page reuses `.orca-landing` and its fixed decorative watermark; keep its proof example translated and its capture card sticky without changing submission logic.
 
+## Subscription checkout
+- The billing-address rule lives in `supabase/functions/stripe-create-checkout/billing.ts` and is mirrored by `requiresBillingAddress` in `src/lib/stripeCheckout.ts`; change both together, since functions cannot import from `src/`.
+- Subscribers the rule flags never use the fixed Stripe payment link, only the server checkout; the fixed link cannot collect an address.
+- A plan without a mapped Stripe price resolves to the same-product price matching the plan's interval and amount, so the link-sold plan still works through the server checkout.
+
 ## Scheduled email jobs (cron → edge functions)
 - The daily scheduled email jobs (`send-activation-emails`, `send-coupon-nudge-email`, `send-proposal-followup`, `send-ebook-nurture-emails`) authenticate with the internal token stored in `public.internal_secrets` (key `email_queue_token`; RLS enabled, no public policies, service role/postgres bypass).
 - Each function accepts either that token or the service role key. Never point cron jobs at `vault.decrypted_secrets` — the vault was empty, so every daily job silently 401'd and no scheduled email ever went out (found 2026-10-16).

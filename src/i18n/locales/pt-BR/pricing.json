@@ -38,5 +38,11 @@
     "annual": "Anual",
     "perMonthEquivalent": "equivale a {{value}}/mês",
     "save": "Economize {{pct}}%"
+  },
+  "taxId": {
+    "title": "Informe seu CPF ou CNPJ",
+    "description": "Precisamos do seu documento para emitir a nota fiscal da assinatura. Ele fica salvo no seu perfil e não será pedido de novo.",
+    "hint": "Se informar CNPJ, o pagamento também pede o endereço da empresa.",
+    "confirm": "Confirmar e ir para o pagamento"
   }
 }

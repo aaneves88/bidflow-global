@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { requiresBillingAddress } from './stripeCheckout';
+import { checkoutRoute, requiresBillingAddress } from './stripeCheckout';
 import { billingAddressCollection } from '../../supabase/functions/stripe-create-checkout/billing';
 
 // Regra da nota fiscal: endereço obrigatório só para quem assina com CNPJ.
@@ -22,5 +22,25 @@ describe('endereço de faturamento na assinatura', () => {
   it('trata documento de 14 dígitos sem tipo como CNPJ', () => {
     expect(billingAddressCollection(null, '12.345.678/0001-95')).toBe('required');
     expect(requiresBillingAddress(undefined, '12.345.678/0001-95')).toBe(true);
+  });
+});
+
+// Regra da nota fiscal: ninguém paga sem ter informado CPF ou CNPJ.
+describe('caminho da assinatura', () => {
+  it('pede o documento antes de pagar quando não há CPF nem CNPJ', () => {
+    expect(checkoutRoute({ taxId: null, taxIdType: null, isAnnual: false, hasPaymentLink: true })).toBe('ask_tax_id');
+    expect(checkoutRoute({ taxId: '', taxIdType: null, isAnnual: true, hasPaymentLink: true })).toBe('ask_tax_id');
+  });
+
+  it('manda CNPJ para o checkout que pede endereço, mesmo no plano mensal', () => {
+    expect(
+      checkoutRoute({ taxId: '12345678000195', taxIdType: 'cnpj', isAnnual: false, hasPaymentLink: true }),
+    ).toBe('server_checkout');
+  });
+
+  it('mantém o link fixo para CPF no plano mensal', () => {
+    expect(
+      checkoutRoute({ taxId: '12345678909', taxIdType: 'cpf', isAnnual: false, hasPaymentLink: true }),
+    ).toBe('payment_link');
   });
 });

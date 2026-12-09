@@ -38,5 +38,11 @@
     "annual": "Yearly",
     "perMonthEquivalent": "just {{value}}/month",
     "save": "Save {{pct}}%"
+  },
+  "taxId": {
+    "title": "Enter your CPF or CNPJ",
+    "description": "We need your tax ID to issue the invoice for your subscription. It is saved to your profile and won't be asked again.",
+    "hint": "If you enter a CNPJ, checkout also asks for the company address.",
+    "confirm": "Confirm and go to payment"
   }
 }

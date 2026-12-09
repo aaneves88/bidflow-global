@@ -6,8 +6,9 @@ import { usePlans } from '@/hooks/usePlans';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStripePaymentLink, requiresBillingAddress } from '@/lib/stripeCheckout';
-import { useTaxId } from '@/hooks/useTaxId';
+import { checkoutRoute, getStripePaymentLink } from '@/lib/stripeCheckout';
+import { useTaxId, type TaxIdState } from '@/hooks/useTaxId';
+import { TaxIdDialog } from '@/components/TaxIdDialog';
 import { useStripePortal } from '@/hooks/useStripePortal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,8 +29,9 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
   const { getSetting } = useAppSettings('integrations');
   const navigate = useNavigate();
   const { openPortal, loading: portalLoading } = useStripePortal();
-  const { data: fiscal } = useTaxId();
-  const needsAddress = requiresBillingAddress(fiscal?.taxIdType, fiscal?.taxId);
+  const { data: fiscal, refetch: refetchFiscal } = useTaxId();
+  // Plano escolhido enquanto a pessoa informa o CPF/CNPJ pedido antes do pagamento.
+  const [taxIdPlan, setTaxIdPlan] = useState<string | null>(null);
 
   const [billing, setBilling] = useState<'month' | 'year'>('month');
   const monthlyPaid = plans.find((p: any) => !p.is_starter && p.interval !== 'year');
@@ -49,7 +51,7 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
     return map[interval] || `/${interval}`;
   };
 
-  const handleSubscribe = async (planId: string) => {
+  const handleSubscribe = async (planId: string, savedFiscal?: TaxIdState) => {
     if (!user) {
       navigate('/register');
       return;
@@ -57,8 +59,19 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
 
     // Payment Link (com client_reference_id + prefilled_email) só vale para o plano mensal
     const chosen = plans.find((p: any) => p.id === planId);
-    // CNPJ precisa informar endereço: só o checkout do servidor pede.
-    const paymentLink = chosen?.interval === 'year' || needsAddress ? null : getStripePaymentLink(user);
+    // Nota fiscal: sem documento, pede CPF/CNPJ antes; CNPJ vai pelo checkout do servidor, que pede endereço.
+    const doc = savedFiscal ?? fiscal ?? (await refetchFiscal()).data;
+    const route = checkoutRoute({
+      taxId: doc?.taxId,
+      taxIdType: doc?.taxIdType,
+      isAnnual: chosen?.interval === 'year',
+      hasPaymentLink,
+    });
+    if (route === 'ask_tax_id') {
+      setTaxIdPlan(planId);
+      return;
+    }
+    const paymentLink = route === 'payment_link' ? getStripePaymentLink(user) : null;
     if (paymentLink) {
       void trackProductEvent('checkout_started', user.id, { context: 'pricing', plan_id: planId });
       trackMeta('InitiateCheckout');
@@ -66,8 +79,9 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
       return;
     }
 
-    // Anual sempre vai pelo checkout do servidor, que confere o Stripe por conta própria.
-    if (!stripeEnabled && chosen?.interval !== 'year') {
+    // Com link fixo configurado ou plano anual, o checkout do servidor confere o Stripe por conta própria
+    // (assinantes comuns não enxergam a configuração do Stripe daqui).
+    if (!stripeEnabled && !hasPaymentLink && chosen?.interval !== 'year') {
       toast({ title: t('comingSoon'), description: t('comingSoonDescription') });
       return;
     }
@@ -275,6 +289,21 @@ export default function Pricing({ embedded = false }: { embedded?: boolean } = {
           )}
         </div>
       </section>
+      <TaxIdDialog
+        open={taxIdPlan !== null}
+        onOpenChange={(o) => { if (!o) setTaxIdPlan(null); }}
+        onConfirmed={(saved) => {
+          const planId = taxIdPlan;
+          setTaxIdPlan(null);
+          if (planId && saved) void handleSubscribe(planId, saved);
+        }}
+        copy={{
+          title: t('taxId.title'),
+          description: t('taxId.description'),
+          hint: t('taxId.hint'),
+          confirm: t('taxId.confirm'),
+        }}
+      />
     </div>
   );
 }
