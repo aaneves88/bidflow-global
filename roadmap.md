@@ -1,7 +1,7 @@
 # Indicadores de utilização (áudio Schanna)
 ## Carrossel do e-book (dez/2026)
 - [x] Conferir o PDF e preparar os slides 1 e 2 para aprovação visual.
-- [ ] Produzir slides 3 a 7, legenda e ZIP — aguardando Schanna aprovar as duas primeiras artes.
+- [x] Produzir slides 3 a 7 no visual aprovado, revisar as artes e entregar legenda e ZIP com os sete slides.
 
 - [x] Painel administrativo por usuário: propostas, média mensal, valor médio por moeda, downloads e ações de compartilhamento.
 - [x] Histórico de downloads e compartilhamento na proposta e resumo no painel do usuário.
