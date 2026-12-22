@@ -163,7 +163,6 @@ export function useCreateProposal() {
       const discountType: DiscountType = data.discount_type === 'percent' ? 'percent' : 'fixed';
       const totalAmount = applyDiscount(subtotal, discountAmount, discountType);
 
-      const public_code = Math.random().toString(36).substring(2, 12);
       const { data: proposal, error } = await supabase
         .from('proposals')
         .insert({
@@ -185,7 +184,6 @@ export function useCreateProposal() {
           payment_link_label: data.payment_link?.trim() ? data.payment_link_label?.trim() || null : null,
           show_cover: !!data.show_cover,
           show_why_me: !!data.show_why_me,
-          public_code,
         })
         .select()
         .single();
