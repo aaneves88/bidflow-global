@@ -9,6 +9,8 @@ import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
 import { trackProductEvent } from '@/lib/productEvents';
+import { annualSavingsPercent } from '@/lib/annualSavings';
+import { usePlans } from '@/hooks/usePlans';
 
 type RCPackage = {
   identifier: string;
@@ -31,9 +33,13 @@ export default function MobilePaywall() {
   const { t } = useTranslation(['pricing', 'common']);
   const { user } = useAuth();
   const currentPlan = useSubscription();
+  const { plans } = usePlans();
   const [packages, setPackages] = useState<RCPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState<string | null>(null);
+  const monthlyPaid = plans.find((plan) => !plan.is_starter && plan.interval !== 'year');
+  const annualPaid = plans.find((plan) => !plan.is_starter && plan.interval === 'year');
+  const annualSavings = annualSavingsPercent(Number(monthlyPaid?.price), Number(annualPaid?.price));
 
   useEffect(() => {
     if (!user?.id) return;
@@ -128,7 +134,7 @@ export default function MobilePaywall() {
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <CardTitle className="text-xl">{pkg.product.title}</CardTitle>
-                        {isAnnual && <Badge variant="default">−20%</Badge>}
+                        {isAnnual && annualSavings > 0 && <Badge variant="default">−{annualSavings}%</Badge>}
                       </div>
                       {pkg.product.description && (
                         <p className="text-sm text-muted-foreground">{pkg.product.description}</p>
