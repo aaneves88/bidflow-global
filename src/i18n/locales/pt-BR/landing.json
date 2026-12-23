@@ -131,6 +131,8 @@
     "subheading": "Um plano grátis pra testar. Um plano pago pra crescer.",
     "recommended": "Recomendado",
     "perMonth": "/mês",
+    "perYear": "/ano",
+    "annualAlternative": "ou {{price}}{{period}} — economize {{savings}}%",
     "free": {
       "name": "Grátis",
       "description": "Para testar o Orca",

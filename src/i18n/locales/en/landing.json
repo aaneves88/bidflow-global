@@ -131,6 +131,8 @@
     "subheading": "One free plan to try. One paid plan to grow.",
     "recommended": "Recommended",
     "perMonth": "/month",
+    "perYear": "/year",
+    "annualAlternative": "or {{price}}{{period}} — save {{savings}}%",
     "free": {
       "name": "Free",
       "description": "Try Orca for free",

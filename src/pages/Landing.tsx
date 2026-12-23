@@ -7,6 +7,8 @@ import orcaMarkLight from '@/assets/brand/orca-mark-light.png';
 import financeBackground from '@/assets/landing-finance-watermark.jpg';
 import { usePlans } from '@/hooks/usePlans';
 import { formatCurrency } from '@/lib/format';
+import { annualSavingsPercent } from '@/lib/annualSavings';
+import { findLandingPaidPlans } from '@/lib/landingPlans';
 import { isUnlimited } from '@/lib/planLimits';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Seo } from '@/components/Seo';
@@ -77,9 +79,12 @@ export default function Landing() {
   // Preços e limites vêm do banco (mesma fonte da página /pricing) para nunca divergirem.
   const { plans } = usePlans();
   const freePlan = plans.find((p) => p.is_starter);
-  const premiumPlan = plans.find((p) => !p.is_starter);
+  const { premiumPlan, annualPlan } = findLandingPaidPlans(plans);
+  const annualSavings = annualSavingsPercent(Number(premiumPlan?.price), Number(annualPlan?.price));
   const priceOf = (price?: number | null, currency?: string | null, fallback?: string) =>
     typeof price === 'number' ? formatCurrency(price, currency || undefined) : fallback ?? '';
+  const periodSuffix = (plan?: typeof plans[number]) =>
+    plan?.interval === 'year' ? t('pricing.perYear') : t('pricing.perMonth');
 
   const planFeatures = (plan?: typeof plans[number]) => {
     if (!plan) return [] as string[];
@@ -326,7 +331,7 @@ export default function Landing() {
               <p className="text-muted-foreground text-sm">{t('pricing.free.description')}</p>
               <p className="text-3xl font-bold">
                 {priceOf(freePlan?.price ?? 0, freePlan?.currency, t('pricing.free.price'))}
-                <span className="text-base font-normal text-muted-foreground">{t('pricing.perMonth')}</span>
+                <span className="text-base font-normal text-muted-foreground">{periodSuffix(freePlan)}</span>
               </p>
               <ul className="space-y-2 text-sm">
                 {planFeatures(freePlan).map((label) => (
@@ -350,8 +355,17 @@ export default function Landing() {
               <p className="text-muted-foreground text-sm">{t('pricing.premium.description')}</p>
               <p className="text-3xl font-bold">
                 {priceOf(premiumPlan?.price, premiumPlan?.currency, t('pricing.premium.priceMonthly'))}
-                <span className="text-base font-normal text-muted-foreground">{t('pricing.perMonth')}</span>
+                <span className="text-base font-normal text-muted-foreground">{periodSuffix(premiumPlan)}</span>
               </p>
+              {annualPlan && annualSavings > 0 && (
+                <p className="-mt-2 text-xs text-muted-foreground">
+                  {t('pricing.annualAlternative', {
+                    price: priceOf(annualPlan.price, annualPlan.currency),
+                    period: periodSuffix(annualPlan),
+                    savings: annualSavings,
+                  })}
+                </p>
+              )}
               <ul className="space-y-2 text-sm">
                 {planFeatures(premiumPlan).map((label) => (
                   <li key={label} className="flex items-center gap-2">
