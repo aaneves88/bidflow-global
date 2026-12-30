@@ -1,7 +1,8 @@
 // Cria uma sessão do Stripe Billing Portal para o usuário logado gerenciar
 // (cancelar, trocar cartão, ver faturas) a assinatura Premium.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
+import { linkedCustomerId } from "./customer.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,7 +34,6 @@ Deno.serve(async (req) => {
   const { data: claimsData, error: claimsError } = await anon.auth.getClaims(token);
   if (claimsError || !claimsData?.claims?.sub) return json({ error: "Unauthorized" }, 401);
   const userId = claimsData.claims.sub as string;
-  const userEmail = (claimsData.claims.email as string | undefined) ?? null;
 
   const admin = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -50,15 +50,11 @@ Deno.serve(async (req) => {
       .eq("user_id", userId)
       .not("stripe_customer_id", "is", null)
       .order("created_at", { ascending: false })
-      .limit(1);
+      .limit(5);
 
-    let customerId = rows?.[0]?.stripe_customer_id as string | undefined;
-
-    // fallback: procura pelo e-mail no Stripe
-    if (!customerId && userEmail) {
-      const found = await stripe.customers.list({ email: userEmail, limit: 1 });
-      customerId = found.data[0]?.id;
-    }
+    // Só o cliente já vinculado a esta conta pelo webhook de pagamento.
+    // Nunca buscar por e-mail: o cadastro não comprova a posse do endereço.
+    const customerId = linkedCustomerId(rows);
 
     if (!customerId) {
       return json({ error: "no_customer" }, 404);

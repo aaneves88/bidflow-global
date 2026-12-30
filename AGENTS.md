@@ -21,6 +21,11 @@
 - Subscribers the rule flags never use the fixed Stripe payment link, only the server checkout; the fixed link cannot collect an address.
 - A plan without a mapped Stripe price resolves to the same-product price matching the plan's interval and amount, so the link-sold plan still works through the server checkout.
 
+- The billing portal opens only for the Stripe customer linked to the account in `user_plans` (see `stripe-portal/customer.ts`); never look a customer up by e-mail, since sign-up does not prove ownership of an address.
+
+## Proposal PDF branding
+- Owner-supplied colors and logo pass through `src/lib/brandSafety.ts` before entering the HTML rendered for the PDF; never interpolate raw branding values into markup.
+
 ## Subscriber invoice data
 - The fields a paying subscriber must have are decided by `missingBillingFields` in `src/lib/billingProfile.ts`; `checkoutRoute` and the in-app prompt both use it, so the checkout gate and the prompt never disagree.
 - The admin Subscribers tab reads through the admin-checked `admin-subscribers` function, which merges profile data with the Stripe customer address; the address is never stored in the database, so Stripe stays the single source for it.

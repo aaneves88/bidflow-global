@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import orcaMarkMono from '@/assets/brand/orca-mark-mono.png';
 import { formatCurrency, formatDate } from './format';
 import { discountValue } from './discount';
+import { safeHexColor, safeImageSrc } from './brandSafety';
 
 interface ProposalLike {
   id: string;
@@ -127,11 +128,12 @@ async function buildHeroCanvas(
   labels: typeof DEFAULT_LABELS,
   pxWidth: number,
 ): Promise<HTMLCanvasElement> {
-  const primary = options.primaryColor || '#3B82F6';
-  const secondary = options.secondaryColor || '#0F172A';
-  const accent = options.accentColor || '#22C55E';
+  const primary = safeHexColor(options.primaryColor, '#3B82F6');
+  const secondary = safeHexColor(options.secondaryColor, '#0F172A');
+  const accent = safeHexColor(options.accentColor, '#22C55E');
   const isFree = !!options.watermark;
   const companyName = options.companyName || '';
+  const heroLogo = safeImageSrc(options.logoDataUrl);
   const tagline = options.tagline || '';
 
   const total = formatCurrency(Number(proposal.total_amount), proposal.currency);
@@ -158,7 +160,7 @@ async function buildHeroCanvas(
     `
     : `
       <div style="display:flex;align-items:center;gap:16px;padding:24px 32px;background:${secondary};color:#fff;">
-        ${options.logoDataUrl ? `<img src="${options.logoDataUrl}" alt="" style="height:52px;width:auto;max-width:200px;object-fit:contain;" crossorigin="anonymous" />` : ''}
+        ${heroLogo ? `<img src="${escapeHtml(heroLogo)}" alt="" style="height:52px;width:auto;max-width:200px;object-fit:contain;" crossorigin="anonymous" />` : ''}
         ${companyName || tagline ? `<div>
           ${companyName ? `<div style="font-size:20px;font-weight:700;color:#fff;letter-spacing:-0.3px;">${escapeHtml(companyName)}</div>` : ''}
           ${tagline ? `<div style="font-size:11px;color:#fff;opacity:0.7;margin-top:2px;">${escapeHtml(tagline)}</div>` : ''}
@@ -260,11 +262,11 @@ async function buildCoverCanvas(
   pxWidth: number,
   pxHeight: number,
 ): Promise<HTMLCanvasElement> {
-  const primary = options.primaryColor || '#3B82F6';
-  const secondary = options.secondaryColor || '#0F172A';
-  const accent = options.accentColor || '#22C55E';
+  const primary = safeHexColor(options.primaryColor, '#3B82F6');
+  const secondary = safeHexColor(options.secondaryColor, '#0F172A');
+  const accent = safeHexColor(options.accentColor, '#22C55E');
   const isFree = !!options.watermark;
-  const logo = isFree ? orcaMarkMono : options.logoDataUrl || '';
+  const logo = safeImageSrc(isFree ? orcaMarkMono : options.logoDataUrl);
   const companyName = isFree ? options.companyName || 'Orca' : options.companyName || '';
   const tagline = options.tagline || '';
   const clientName = proposal.clients?.company || proposal.clients?.name || '';
@@ -289,7 +291,7 @@ async function buildCoverCanvas(
       <div style="height:14px;background:${primary};"></div>
 
       <div style="padding:64px 72px 0 72px;display:flex;align-items:center;gap:18px;">
-        ${logo ? `<img src="${logo}" alt="" style="height:60px;width:auto;max-width:240px;object-fit:contain;" crossorigin="anonymous" />` : ''}
+        ${logo ? `<img src="${escapeHtml(logo)}" alt="" style="height:60px;width:auto;max-width:240px;object-fit:contain;" crossorigin="anonymous" />` : ''}
         <div>
           ${companyName ? `<div style="font-size:20px;font-weight:700;letter-spacing:-0.3px;color:${fg};">${escapeHtml(companyName)}</div>` : ''}
           ${tagline ? `<div style="font-size:12px;color:${fgMuted};margin-top:3px;">${escapeHtml(tagline)}</div>` : ''}
@@ -366,8 +368,8 @@ export async function generateProposalPdf(
 ) {
   const labels = { ...DEFAULT_LABELS, ...(options.labels || {}) };
 
-  const primary = options.primaryColor || '#3B82F6';
-  const secondary = options.secondaryColor || '#0F172A';
+  const primary = safeHexColor(options.primaryColor, '#3B82F6');
+  const secondary = safeHexColor(options.secondaryColor, '#0F172A');
   const [pr, pg, pb] = hexToRgb(primary);
   const [sr, sg, sb] = hexToRgb(secondary);
 
