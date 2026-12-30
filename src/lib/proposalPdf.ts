@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import orcaMarkMono from '@/assets/brand/orca-mark-mono.png';
 import { formatCurrency, formatDate } from './format';
 import { discountValue } from './discount';
-import { safeHexColor, safeImageSrc } from './brandSafety';
+import { readableOnLight, safeHexColor, safeImageSrc } from './brandSafety';
 
 interface ProposalLike {
   id: string;
@@ -131,6 +131,10 @@ async function buildHeroCanvas(
   const primary = safeHexColor(options.primaryColor, '#3B82F6');
   const secondary = safeHexColor(options.secondaryColor, '#0F172A');
   const accent = safeHexColor(options.accentColor, '#22C55E');
+  const totalAccent = readableOnLight(
+    accent,
+    readableOnLight(primary, readableOnLight(secondary, '#0F172A')),
+  );
   const isFree = !!options.watermark;
   const companyName = options.companyName || '';
   const heroLogo = safeImageSrc(options.logoDataUrl);
@@ -201,11 +205,11 @@ async function buildHeroCanvas(
           `
               : ''
           }
-          <div style="min-width:200px;background:${accent}14;border:1px solid ${accent}55;border-radius:10px;padding:16px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center;">
-            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:${accent};margin-bottom:6px;">
+          <div style="min-width:200px;background:${totalAccent}14;border:1px solid ${totalAccent}55;border-radius:10px;padding:16px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center;">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:${totalAccent};margin-bottom:6px;">
               ${escapeHtml(labels.grandTotal)}
             </div>
-            <div style="font-size:24px;font-weight:800;color:${accent};letter-spacing:-0.4px;">${escapeHtml(total)}</div>
+            <div style="font-size:24px;font-weight:800;color:${totalAccent};letter-spacing:-0.4px;">${escapeHtml(total)}</div>
           </div>
         </div>
       </div>

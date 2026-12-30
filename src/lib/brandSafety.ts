@@ -29,3 +29,15 @@ export function safeImageSrc(value: string | null | undefined): string {
     return '';
   }
 }
+
+/** Returns `hex` when it is dark enough to stay legible on white, or `fallback` otherwise. */
+export function readableOnLight(hex: string, fallback: string): string {
+  const clean = safeHexColor(hex, '');
+  if (!clean) return fallback;
+  const n = parseInt(clean.slice(1), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.7 ? clean : fallback;
+}

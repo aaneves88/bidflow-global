@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { safeHexColor, safeImageSrc } from './brandSafety';
+import { readableOnLight, safeHexColor, safeImageSrc } from './brandSafety';
 
 describe('branding values used in the proposal PDF', () => {
   it('keeps real hex colors and expands the short form', () => {
@@ -29,5 +29,12 @@ describe('branding values used in the proposal PDF', () => {
     expect(safeImageSrc('data:text/html;base64,PHNjcmlwdD4=')).toBe('');
     expect(safeImageSrc('//evil.example/logo.png')).toBe('');
     expect(safeImageSrc('')).toBe('');
+  });
+
+  it('replaces very light accent colors on white while keeping readable ones', () => {
+    expect(readableOnLight('#F0FDFA', '#0F172A')).toBe('#0F172A');
+    expect(readableOnLight('#FFFFFF', '#0F172A')).toBe('#0F172A');
+    expect(readableOnLight('#22C55E', '#0F172A')).toBe('#22C55E');
+    expect(readableOnLight('#06B6D4', '#0F172A')).toBe('#06B6D4');
   });
 });
