@@ -1567,6 +1567,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      plan_limit_for: {
+        Args: { _kind: string; _user_id: string }
+        Returns: number
+      }
       record_proposal_view: {
         Args: { p_code: string; p_user_agent?: string }
         Returns: undefined

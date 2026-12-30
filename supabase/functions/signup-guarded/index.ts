@@ -6,6 +6,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { sendAppEmail } from '../_shared/app-email.ts'
+import { safeAppRedirect } from '../_shared/app-origin.ts'
 
 const MAX_SIGNUPS_PER_DAY = 10;
 
@@ -30,7 +31,8 @@ Deno.serve(async (req) => {
     const password = typeof body?.password === 'string' ? body.password : '';
     const fullName = typeof body?.fullName === 'string' ? body.fullName.trim().slice(0, 120) : '';
     const referralCode = typeof body?.referralCode === 'string' ? body.referralCode.toUpperCase().trim() : '';
-    const emailRedirectTo = typeof body?.emailRedirectTo === 'string' ? body.emailRedirectTo : undefined;
+    // O link do e-mail de confirmação só pode voltar para a própria Orca.
+    const emailRedirectTo = safeAppRedirect(body?.emailRedirectTo);
 
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 255) {
       return json({ error: 'invalid_email' }, 400);

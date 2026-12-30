@@ -1,7 +1,8 @@
 // Stripe webhook: ativa/renova/cancela o plano Premium automaticamente em user_plans.
-// Suporta Payment Links (sem metadata) casando o usuário pelo e-mail do checkout.
+// Suporta Payment Links (sem metadata) pelo client_reference_id que o app põe no link.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
+import { checkoutAccountId } from "./account.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -58,16 +59,6 @@ Deno.serve(async (req) => {
   // ---- helpers -------------------------------------------------------------
 
   const ACTIVE_LIKE = ["active", "past_due"];
-
-  const findUserIdByEmail = async (email?: string | null) => {
-    if (!email) return null;
-    const { data } = await admin
-      .from("profiles")
-      .select("id")
-      .ilike("email", email.trim())
-      .maybeSingle();
-    return (data?.id as string | undefined) ?? null;
-  };
 
   /** Resolve o plano pago: metadata.plan_id, senão o Premium ativo, senão o pago mais barato. */
   const resolvePlanId = async (metaPlanId?: string | null) => {
@@ -298,13 +289,14 @@ Deno.serve(async (req) => {
         const email =
           session.customer_details?.email ?? (session.customer_email as string | null) ?? null;
 
-        const userId =
-          (session.metadata?.user_id as string | undefined) ??
-          (session.client_reference_id as string | undefined) ??
-          (await findUserIdByEmail(email));
+        // Só a conta que o app gravou no checkout recebe o plano; nunca por e-mail.
+        const userId = checkoutAccountId(session);
 
         if (!userId) {
-          console.warn("stripe-webhook: no matching user for checkout", { email, customerId });
+          console.warn("stripe-webhook: checkout sem conta identificada, plano não ativado", {
+            sessionId: session.id,
+            customerId,
+          });
           return json({ received: true, matched: false });
         }
 
@@ -400,9 +392,7 @@ Deno.serve(async (req) => {
         const customerId = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id ?? null;
         const subscriptionId =
           typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription?.id ?? null;
-        const userId =
-          (await findUserIdBySubscription(subscriptionId, customerId)) ??
-          (await findUserIdByEmail(invoice.customer_email));
+        const userId = await findUserIdBySubscription(subscriptionId, customerId);
         if (!userId) {
           console.warn("stripe-webhook: invoice.paid sem usuário", { subscriptionId, customerId });
           break;
@@ -453,9 +443,7 @@ Deno.serve(async (req) => {
         const customerId = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id ?? null;
         const subscriptionId =
           typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription?.id ?? null;
-        const userId =
-          (await findUserIdBySubscription(subscriptionId, customerId)) ??
-          (await findUserIdByEmail(invoice.customer_email));
+        const userId = await findUserIdBySubscription(subscriptionId, customerId);
         if (!userId) break;
 
         await admin

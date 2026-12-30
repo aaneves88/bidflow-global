@@ -22,6 +22,13 @@
 - A plan without a mapped Stripe price resolves to the same-product price matching the plan's interval and amount, so the link-sold plan still works through the server checkout.
 
 - The billing portal opens only for the Stripe customer linked to the account in `user_plans` (see `stripe-portal/customer.ts`); never look a customer up by e-mail, since sign-up does not prove ownership of an address.
+- The Stripe webhook activates a plan only for the account id the app recorded at checkout (`stripe-webhook/account.ts`) or an already linked subscription/customer; never match by payment e-mail, for the same reason.
+
+## Plan limits
+- Proposal and client limits are enforced by the `enforce_plan_limit` insert triggers, whose `plan_limit_for` mirrors the plan resolution in `src/hooks/useSubscription.ts`; change both together, since the browser check alone can be bypassed.
+
+## System-built links
+- Links the system builds (post-login `next`, sign-up confirmation, proposal e-mail button, checkout return) go through `src/lib/safeNext.ts` or `supabase/functions/_shared/app-origin.ts`; never pass a caller-supplied address through, so they cannot lead off Orca.
 
 ## Proposal PDF branding
 - Owner-supplied colors and logo pass through `src/lib/brandSafety.ts` before entering the HTML rendered for the PDF; never interpolate raw branding values into markup.

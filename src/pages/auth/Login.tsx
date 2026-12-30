@@ -10,12 +10,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Seo } from '@/components/Seo';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { useOAuthErrorNotice } from '@/hooks/useOAuthErrorNotice';
+import { safeNext } from '@/lib/safeNext';
 
-function safeNext(value: string | null): string | null {
-  if (!value) return null;
-  if (!value.startsWith('/') || value.startsWith('//')) return null;
-  return value;
-}
 
 export default function Login() {
   const { t } = useTranslation('auth');

@@ -1,6 +1,7 @@
 // Sends a proposal to the client's email, only for the proposal's owner.
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendAppEmail } from '../_shared/app-email.ts'
+import { APP_URL } from '../_shared/app-origin.ts'
 import { adminClient, getCaller, json, str } from '../_shared/caller.ts'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -25,10 +26,8 @@ Deno.serve(async (req) => {
     .maybeSingle()
   if (!proposal) return json({ error: 'not_found' }, 404)
 
-  const publicUrl = str(body.publicUrl, 500)
-  if (!publicUrl || !/^https?:\/\//.test(publicUrl) || !publicUrl.endsWith(`/p/${proposal.public_code}`)) {
-    return json({ error: 'invalid_url' }, 400)
-  }
+  // O link do botão é sempre montado aqui, no endereço oficial; nunca vem do navegador.
+  const publicUrl = `${APP_URL}/p/${proposal.public_code}`
 
   try {
     const result = await sendAppEmail(admin, 'proposal-sent', to, {

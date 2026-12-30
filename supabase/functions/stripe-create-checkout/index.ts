@@ -2,6 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
 import { billingAddressCollection } from "./billing.ts";
+import { appOriginOrDefault } from "../_shared/app-origin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -118,14 +119,17 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (fiscalErr) throw fiscalErr;
 
+    // A volta do pagamento só pode ser para a própria Orca.
+    const returnOrigin = appOriginOrDefault(req.headers.get("origin"));
+
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       billing_address_collection: billingAddressCollection(fiscal?.tax_id_type, fiscal?.tax_id),
       payment_method_types: ["card"],
       line_items: [{ price: priceId, quantity: 1 }],
       allow_promotion_codes: true,
-      success_url: map.stripe_success_url || `${req.headers.get("origin")}/dashboard?checkout=success`,
-      cancel_url: map.stripe_cancel_url || `${req.headers.get("origin")}/pricing?checkout=cancel`,
+      success_url: map.stripe_success_url || `${returnOrigin}/dashboard?checkout=success`,
+      cancel_url: map.stripe_cancel_url || `${returnOrigin}/pricing?checkout=cancel`,
       customer_email: userEmail,
       client_reference_id: userId,
       metadata: { user_id: userId, plan_id: planId },
