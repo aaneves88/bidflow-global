@@ -38,3 +38,7 @@
 - [x] Aviso para assinante pagante com cadastro incompleto confirmar os dados da nota fiscal
 - [x] Aba Assinantes no admin com dados para nota fiscal e botão de copiar
 - [ ] Conferir visualmente a aba Assinantes — requer sessão de administrador
+
+## Post de boas-vindas a 2027
+- [x] Preparar arte 4:5 com duas taças, fogos, curvas da identidade visual e logotipo completo da Orca.
+- [x] Conferir leitura em tamanho de celular e entregar a arte e a legenda reflexiva, sem publicar ou agendar.
